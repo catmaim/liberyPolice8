@@ -1,14 +1,17 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Search, FileText, Filter, Building, MapPin, Calendar, Shield, AlertCircle, CheckCircle, Clock, TrendingUp } from 'lucide-react';
+import { Search, FileText, Filter, Building, MapPin, Calendar, Shield, AlertCircle, CheckCircle, Clock, TrendingUp, Plus, Share2 } from 'lucide-react';
 import { mockDocuments, getDocumentsByCategory, getDocumentsByStatus, getDocumentsByProvince } from '@/lib/mock-documents';
 import { POLICE_UNITS, PROVINCES, WORK_CATEGORIES, DOCUMENT_STATUS } from '@/constants/units';
+import AddDocumentForm from '@/components/AddDocumentForm';
+import { Button } from '@/components/ui/button';
 
 export default function Dashboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showAddForm, setShowAddForm] = useState(false);
 
   const documentsByCategory = getDocumentsByCategory();
   const documentsByStatus = getDocumentsByStatus();
@@ -44,6 +47,19 @@ export default function Dashboard() {
     return `priority-${priority}`;
   };
 
+  const copyFilterLink = () => {
+    const params = new URLSearchParams();
+    if (selectedProvince !== 'all') params.set('province', selectedProvince);
+    if (selectedCategory !== 'all') params.set('category', selectedCategory);
+    if (searchTerm) params.set('search', searchTerm);
+    
+    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    navigator.clipboard.writeText(url);
+    
+    // TODO: Show toast notification
+    alert('คัดลอกลิงก์สำหรับแชร์ข้อมูลแล้ว!');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 royal-blue-theme">
       {/* Header */}
@@ -60,6 +76,23 @@ export default function Dashboard() {
             <div className="flex items-center space-x-2 text-sm text-slate-600">
               <Calendar className="w-4 h-4" />
               <span>{new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Button 
+                onClick={() => setShowAddForm(true)}
+                className="bg-blue-900 hover:bg-blue-800 text-white"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                เพิ่มคำสั่ง
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={copyFilterLink}
+                className="border-slate-300 text-slate-700 hover:bg-slate-100"
+              >
+                <Share2 className="mr-2 h-4 w-4" />
+                แชร์ลิงก์
+              </Button>
             </div>
           </div>
         </div>
@@ -347,6 +380,11 @@ export default function Dashboard() {
           </div>
         </div>
       </main>
+
+      {/* Add Document Modal */}
+      {showAddForm && (
+        <AddDocumentForm onClose={() => setShowAddForm(false)} />
+      )}
     </div>
   );
 }
